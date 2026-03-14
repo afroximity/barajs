@@ -531,6 +531,289 @@ function LEDBillboard({ toplam, aktif, weatherTemp, connected }) {
 }
 
 // ═══════════════════════════════════════
+// STATS PANEL — Pixel art city info
+// ═══════════════════════════════════════
+
+function StatsPanel({ toplam, aktif, weather, time, connected, lastUpdate }) {
+  const { h, m } = time
+  const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+  const statusColor = getStatusColor(toplam)
+  const statusText = getStatusText(toplam)
+
+  return (
+    <div className="stats-panel">
+      {/* Header bar */}
+      <div className="stats-header">
+        <span className="stats-header-icon">🏔️</span>
+        <span>ANKARA</span>
+        <span className="stats-header-time">{timeStr}</span>
+        <span className="stats-header-live">
+          <span className="stats-dot" style={{ background: connected ? '#2ecc71' : '#e74c3c' }} />
+          {connected ? 'CANLI' : 'KOPUK'}
+        </span>
+      </div>
+
+      {/* Landscape 3-column body */}
+      <div className="stats-body">
+
+        {/* Column 1: Dam */}
+        <div className="stats-col">
+          <div className="stats-col-title">
+            <span className="stats-col-icon">🏗️</span> BARAJ
+          </div>
+          <div className="stats-big-value" style={{ color: statusColor }}>
+            %{toplam > 0 ? toplam.toFixed(1) : '--'}
+          </div>
+          <div className="stats-big-label">TOPLAM</div>
+          <div className="stats-bar">
+            <div className="stats-bar-fill" style={{ width: `${Math.min(toplam, 100)}%`, background: statusColor }} />
+          </div>
+          <div className="stats-mid-value" style={{ color: getStatusColor(aktif) }}>
+            %{aktif > 0 ? aktif.toFixed(1) : '--'}
+          </div>
+          <div className="stats-big-label">AKTIF</div>
+          <div className="stats-bar">
+            <div className="stats-bar-fill" style={{ width: `${Math.min(aktif, 100)}%`, background: getStatusColor(aktif) }} />
+          </div>
+          <div className="stats-status" style={{ color: statusColor }}>{statusText}</div>
+        </div>
+
+        {/* Column divider */}
+        <div className="stats-col-divider" />
+
+        {/* Column 2: Weather */}
+        <div className="stats-col">
+          <div className="stats-col-title">
+            <span className="stats-col-icon">{getWeatherEmoji(weather.code)}</span> HAVA
+          </div>
+          <div className="stats-big-value stats-temp-big">
+            {weather.temp !== null ? `${Math.round(weather.temp)}°` : '--°'}
+          </div>
+          {weather.description && (
+            <div className="stats-big-label">{weather.description.toUpperCase()}</div>
+          )}
+          <div className="stats-weather-grid">
+            {weather.feelsLike !== null && (
+              <div className="stats-weather-item">
+                <span className="stats-weather-item-icon">🌡️</span>
+                <span>{Math.round(weather.feelsLike)}°</span>
+              </div>
+            )}
+            {weather.wind !== null && (
+              <div className="stats-weather-item">
+                <span className="stats-weather-item-icon">💨</span>
+                <span>{weather.wind.toFixed(1)}</span>
+              </div>
+            )}
+            {weather.humidity !== null && (
+              <div className="stats-weather-item">
+                <span className="stats-weather-item-icon">💧</span>
+                <span>%{weather.humidity}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Column divider */}
+        <div className="stats-col-divider" />
+
+        {/* Column 3: Status */}
+        <div className="stats-col stats-col-status">
+          <div className="stats-col-title">
+            <span className="stats-col-icon">📡</span> DURUM
+          </div>
+          <div className="stats-connection">
+            <span className="stats-dot-big" style={{ background: connected ? '#2ecc71' : '#e74c3c' }} />
+            <span style={{ color: connected ? '#2ecc71' : '#e74c3c' }}>
+              {connected ? 'CANLI' : 'KOPUK'}
+            </span>
+          </div>
+          <div className="stats-update-label">SON GUNCELLEME</div>
+          <div className="stats-update-time">{lastUpdate}</div>
+          <div className="stats-footer-inline">
+            ASKI.GOV.TR<br/>BARA.JS v2.0
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════
+// DEBUG PANEL (dev only)
+// ═══════════════════════════════════════
+
+function DebugPanel({ overrides, setOverrides }) {
+  const [open, setOpen] = useState(false)
+  const isDev = import.meta.env.DEV
+  if (!isDev) return null
+
+  const active = overrides.time || overrides.weather || overrides.dam
+
+  return (
+    <>
+      <button
+        className="debug-toggle"
+        onClick={() => setOpen(o => !o)}
+        style={{
+          position: 'fixed', bottom: 70, left: 16, zIndex: 999,
+          background: active ? '#e74c3c' : 'rgba(0,0,0,0.6)',
+          border: '2px solid rgba(255,255,255,0.2)',
+          color: '#fff', padding: '4px 8px', cursor: 'pointer',
+          fontFamily: "'Press Start 2P', monospace", fontSize: '6px',
+          backdropFilter: 'blur(4px)',
+        }}
+      >
+        {open ? '✕ DEBUG' : '🔧 DEBUG'}{active ? ' ●' : ''}
+      </button>
+
+      {open && (
+        <div style={{
+          position: 'fixed', bottom: 96, left: 16, zIndex: 999,
+          background: 'rgba(0,0,0,0.9)', backdropFilter: 'blur(8px)',
+          border: '2px solid rgba(255,255,255,0.15)',
+          padding: '12px 16px', minWidth: 260,
+          fontFamily: "'Press Start 2P', monospace", fontSize: '6px',
+          color: '#fff', display: 'flex', flexDirection: 'column', gap: 10,
+          maxHeight: '60vh', overflowY: 'auto',
+        }}>
+          <div style={{ color: '#ffe66d', fontSize: '7px', borderBottom: '1px solid #333', paddingBottom: 6 }}>
+            DEBUG PANEL
+          </div>
+
+          {/* Time Override */}
+          <fieldset style={{ border: '1px solid #333', padding: 8 }}>
+            <legend style={{ color: '#3282b8' }}>
+              <label>
+                <input type="checkbox" checked={!!overrides.time}
+                  onChange={e => setOverrides(p => ({
+                    ...p,
+                    time: e.target.checked ? { h: 12, m: 0 } : null
+                  }))}
+                /> TIME
+              </label>
+            </legend>
+            {overrides.time && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label>
+                  Hour: {String(overrides.time.h).padStart(2, '0')}
+                  <input type="range" min={0} max={23} value={overrides.time.h}
+                    onChange={e => setOverrides(p => ({
+                      ...p, time: { ...p.time, h: +e.target.value }
+                    }))}
+                    style={{ width: '100%' }}
+                  />
+                </label>
+                <label>
+                  Min: {String(overrides.time.m).padStart(2, '0')}
+                  <input type="range" min={0} max={59} value={overrides.time.m}
+                    onChange={e => setOverrides(p => ({
+                      ...p, time: { ...p.time, m: +e.target.value }
+                    }))}
+                    style={{ width: '100%' }}
+                  />
+                </label>
+              </div>
+            )}
+          </fieldset>
+
+          {/* Weather Override */}
+          <fieldset style={{ border: '1px solid #333', padding: 8 }}>
+            <legend style={{ color: '#3282b8' }}>
+              <label>
+                <input type="checkbox" checked={!!overrides.weather}
+                  onChange={e => setOverrides(p => ({
+                    ...p,
+                    weather: e.target.checked ? { code: 800, temp: 20 } : null
+                  }))}
+                /> WEATHER
+              </label>
+            </legend>
+            {overrides.weather && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label>
+                  Condition:
+                  <select value={overrides.weather.code}
+                    onChange={e => setOverrides(p => ({
+                      ...p, weather: { ...p.weather, code: +e.target.value }
+                    }))}
+                    style={{ width: '100%', background: '#222', color: '#fff', border: '1px solid #444', fontFamily: 'inherit', fontSize: 'inherit' }}
+                  >
+                    <option value={800}>☀️ Clear</option>
+                    <option value={801}>☁️ Clouds</option>
+                    <option value={500}>🌧️ Rain</option>
+                    <option value={300}>🌧️ Drizzle</option>
+                    <option value={200}>⛈️ Thunderstorm</option>
+                    <option value={600}>❄️ Snow</option>
+                    <option value={741}>🌫️ Fog</option>
+                  </select>
+                </label>
+                <label>
+                  Temp: {overrides.weather.temp}°C
+                  <input type="range" min={-20} max={45} value={overrides.weather.temp}
+                    onChange={e => setOverrides(p => ({
+                      ...p, weather: { ...p.weather, temp: +e.target.value }
+                    }))}
+                    style={{ width: '100%' }}
+                  />
+                </label>
+              </div>
+            )}
+          </fieldset>
+
+          {/* Dam Override */}
+          <fieldset style={{ border: '1px solid #333', padding: 8 }}>
+            <legend style={{ color: '#3282b8' }}>
+              <label>
+                <input type="checkbox" checked={!!overrides.dam}
+                  onChange={e => setOverrides(p => ({
+                    ...p,
+                    dam: e.target.checked ? { toplam: 50, aktif: 60 } : null
+                  }))}
+                /> DAM LEVEL
+              </label>
+            </legend>
+            {overrides.dam && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label>
+                  Toplam: %{overrides.dam.toplam}
+                  <input type="range" min={0} max={100} value={overrides.dam.toplam}
+                    onChange={e => setOverrides(p => ({
+                      ...p, dam: { ...p.dam, toplam: +e.target.value }
+                    }))}
+                    style={{ width: '100%' }}
+                  />
+                </label>
+                <label>
+                  Aktif: %{overrides.dam.aktif}
+                  <input type="range" min={0} max={100} value={overrides.dam.aktif}
+                    onChange={e => setOverrides(p => ({
+                      ...p, dam: { ...p.dam, aktif: +e.target.value }
+                    }))}
+                    style={{ width: '100%' }}
+                  />
+                </label>
+              </div>
+            )}
+          </fieldset>
+
+          {/* Reset */}
+          <button
+            onClick={() => setOverrides({ time: null, weather: null, dam: null })}
+            style={{
+              background: '#333', border: '1px solid #555', color: '#aaa',
+              padding: '6px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'inherit',
+            }}
+          >
+            RESET ALL → LIVE
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
+// ═══════════════════════════════════════
 // MAIN APP
 // ═══════════════════════════════════════
 
@@ -545,13 +828,16 @@ export default function App() {
   const [showDamPopup, setShowDamPopup] = useState(false)
 
   // Weather state
-  const [weather, setWeather] = useState({ temp: null, code: null, description: '' })
+  const [weather, setWeather] = useState({ temp: null, code: null, description: '', wind: null, humidity: null, feelsLike: null })
 
   // Time state (updates every 30s)
   const [time, setTime] = useState(() => {
     const a = getAnkaraTime()
     return { h: a.getHours(), m: a.getMinutes() }
   })
+
+  // Debug overrides (dev only)
+  const [debugOverrides, setDebugOverrides] = useState({ time: null, weather: null, dam: null })
 
   // ── ASKI Data Fetch ──
   const fetchData = useCallback(async (retries = 3) => {
@@ -602,6 +888,9 @@ export default function App() {
         temp: data.main?.temp ?? null,
         code: data.weather?.[0]?.id ?? null,
         description: data.weather?.[0]?.description ?? '',
+        wind: data.wind?.speed ?? null,
+        humidity: data.main?.humidity ?? null,
+        feelsLike: data.main?.feels_like ?? null,
       })
     } catch {
       // Silently fail — show clear sky
@@ -611,13 +900,13 @@ export default function App() {
   // ── Effects ──
   useEffect(() => {
     fetchData()
-    const id = setInterval(fetchData, 60000)
+    const id = setInterval(fetchData, 600000) // 10 min — ASKI doesn't update frequently
     return () => clearInterval(id)
   }, [fetchData])
 
   useEffect(() => {
     fetchWeather()
-    const id = setInterval(fetchWeather, 600000) // 10 min
+    const id = setInterval(fetchWeather, 1800000) // 30 min
     return () => clearInterval(id)
   }, [fetchWeather])
 
@@ -630,8 +919,15 @@ export default function App() {
     return () => clearInterval(id)
   }, [])
 
-  // ── Computed values ──
-  const { h, m } = time
+  // ── Computed values (with debug overrides) ──
+  const effectiveTime = debugOverrides.time || time
+  const effectiveWeather = debugOverrides.weather
+    ? { temp: debugOverrides.weather.temp, code: debugOverrides.weather.code, description: '' }
+    : weather
+  const effectiveToplam = debugOverrides.dam ? debugOverrides.dam.toplam : toplam
+  const effectiveAktif = debugOverrides.dam ? debugOverrides.dam.aktif : aktif
+
+  const { h, m } = effectiveTime
   const skyColors = getSkyColors(h, m)
   const celestial = getCelestialPosition(h, m)
   const starOpacity = getStarOpacity(h + m / 60)
@@ -642,7 +938,7 @@ export default function App() {
   const isNight = tod === 'night' || tod === 'dusk'
   const isDusk = tod === 'dusk' || tod === 'sunset'
   const useNightSkyline = cityBrightness < 0.7
-  const weatherCondition = getWeatherCondition(weather.code)
+  const weatherCondition = getWeatherCondition(effectiveWeather.code)
 
   const skyStyle = {
     background: `linear-gradient(180deg, ${skyColors.top} 0%, ${skyColors.bot} 60%, #1a1a1a 100%)`,
@@ -745,7 +1041,7 @@ export default function App() {
           {/* Dam detail popup */}
           {showDamPopup && (
             <DamPopup
-              toplam={toplam} aktif={aktif}
+              toplam={effectiveToplam} aktif={effectiveAktif}
               connected={connected} lastUpdate={lastUpdate}
             />
           )}
@@ -759,35 +1055,27 @@ export default function App() {
 
         {/* ═══ UI OVERLAYS ═══ */}
 
-        {/* Status badge */}
-        <div className="status-badge">
-          <div className="status-dot" style={{ background: connected ? '#2ecc71' : '#e74c3c' }} />
-          <span>{connected ? 'CANLI' : 'KOPUK'}</span>
-        </div>
-
-        {/* Weather widget */}
-        <div className="weather-widget">
-          <span className="weather-icon-pixel">{getWeatherEmoji(weather.code)}</span>
-          <span className="weather-temp">
-            {weather.temp !== null ? `${Math.round(weather.temp)}°` : '--°'}
-          </span>
-          <span className="weather-time">{ankaraTimeStr}</span>
-        </div>
+        {/* Stats Panel */}
+        <StatsPanel
+          toplam={effectiveToplam}
+          aktif={effectiveAktif}
+          weather={effectiveWeather}
+          time={effectiveTime}
+          connected={connected}
+          lastUpdate={lastUpdate}
+        />
 
         {/* LED Billboard */}
         <LEDBillboard
-          toplam={toplam} aktif={aktif}
-          weatherTemp={weather.temp}
+          toplam={effectiveToplam} aktif={effectiveAktif}
+          weatherTemp={effectiveWeather.temp}
           connected={connected}
         />
 
-        {/* Attribution */}
-        <div className="attribution">
-          VERI: <a href="https://aski.gov.tr" target="_blank" rel="noopener noreferrer">ASKI.GOV.TR</a>
-          <br />BARA.JS v2.0
-        </div>
-
       </div>
+
+      {/* Debug Panel (dev only) */}
+      <DebugPanel overrides={debugOverrides} setOverrides={setDebugOverrides} />
     </>
   )
 }
