@@ -640,6 +640,32 @@ function StatsPanel({ toplam, aktif, weather, time, connected, lastUpdate }) {
 }
 
 // ═══════════════════════════════════════
+// THEME SELECTOR
+// ═══════════════════════════════════════
+
+const THEMES = [
+  { id: 'classic',   label: '◈ KLASİK' },
+  { id: 'cyberpunk', label: '⬡ CYBER'  },
+]
+
+function ThemeSelector({ theme, setTheme }) {
+  return (
+    <div className="theme-selector">
+      <div className="theme-selector-label">TEMA</div>
+      {THEMES.map(t => (
+        <button
+          key={t.id}
+          className={`theme-btn${theme === t.id ? ' active' : ''}`}
+          onClick={() => setTheme(t.id)}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════
 // DEBUG PANEL (dev only)
 // ═══════════════════════════════════════
 
@@ -836,6 +862,9 @@ export default function App() {
     return { h: a.getHours(), m: a.getMinutes() }
   })
 
+  // Theme
+  const [theme, setTheme] = useState('classic')
+
   // Debug overrides (dev only)
   const [debugOverrides, setDebugOverrides] = useState({ time: null, weather: null, dam: null })
 
@@ -960,7 +989,7 @@ export default function App() {
       {error && <div className="error-toast">⚠ VERI ALINAMADI! TEKRAR DENENIYOR...</div>}
 
       {/* ═══ MAIN SCENE ═══ */}
-      <div className="ankara-scene">
+      <div className="ankara-scene" data-theme={theme}>
 
         {/* 1. Sky */}
         <div className="sky-layer" style={skyStyle} />
@@ -1071,6 +1100,16 @@ export default function App() {
           weatherTemp={effectiveWeather.temp}
           connected={connected}
         />
+
+        {/* Theme Selector */}
+        <ThemeSelector theme={theme} setTheme={setTheme} />
+
+        {/* ── FUTURE: Cyberpunk background loader (PixelLab-generated asset) ──
+            Uncomment when /moka-cyber.png is ready.
+            const bgImages = { classic: '/moka.png', cyberpunk: '/moka-cyber.png' }
+            Pass bgSrc={bgImages[theme] || bgImages.classic} to SceneryPNG instead
+            of the hardcoded '/moka.png'. PixelLab sidescroller/topdown tileset
+            generation can produce the cyberpunk city art. */}
 
       </div>
 
