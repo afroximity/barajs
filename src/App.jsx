@@ -91,11 +91,16 @@ function getStarOpacity(h) {
   return 0
 }
 
-function getCityBrightness(h) {
-  if (h >= 8 && h < 17) return 1
-  if (h >= 17 && h < 19) return lerp(1, 0.4, (h - 17) / 2)
-  if (h >= 5 && h < 8) return lerp(0.4, 1, (h - 5) / 3)
-  return 0.4
+function getCityBrightness(t) {
+  // t = h + m/60 (float)
+  if (t >= 8  && t < 17) return 1
+  if (t >= 17 && t < 19) return lerp(1,    0.78, (t - 17) / 2)   // dusk — gentle fade
+  if (t >= 19 && t < 23) return lerp(0.78, 0.60, (t - 19) / 4)   // evening → midnight
+  if (t >= 23)            return lerp(0.60, 0.52, (t - 23) / 2)   // 23→24 crossing
+  if (t < 1)              return lerp(0.60, 0.52, (t + 1)  / 2)   // 0→1 (same span)
+  if (t >= 1  && t < 5)  return lerp(0.52, 0.44, (t - 1)  / 4)   // deep night
+  if (t >= 5  && t < 8)  return lerp(0.44, 1,    (t - 5)  / 3)   // dawn
+  return 0.6
 }
 
 function getWindowLightOpacity(h) {
@@ -974,12 +979,13 @@ export default function App() {
   }
 
   // ── Background image selection — one image at a time ──
+  // Classic: night lights ON  18:00→03:00 (moka-night.png)
+  //          night lights OFF 03:00→18:00 (moka.png — city asleep, dark tint stays)
   // Cyberpunk: always moka-cyber.png
-  // Classic night (windowOpacity > 0.5): moka-night.png
-  // Classic day: moka.png
+  const nightLightsOn = h >= 18 || h < 3
   const bgSrc = theme === 'cyberpunk'
     ? '/moka-cyber.png'
-    : windowOpacity >= 0.5
+    : nightLightsOn
       ? '/moka-night.png'
       : '/moka.png'
 
