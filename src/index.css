@@ -1,0 +1,70 @@
+/* ══════════════════════════════════════════════
+   BARA.JS 2.0 — Global Styles & CSS Variables
+   Full-viewport Ankara pixel art dashboard
+   ══════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+:root {
+  /* ── Sky Palette (overridden dynamically) ── */
+  --sky-top: #0a0a1a;
+  --sky-mid: #16213e;
+  --sky-bot: #1a1a2e;
+
+  /* ── Water ── */
+  --water: #0f4c75;
+  --water-light: #3282b8;
+  --water-active: #00b4d8;
+  --water-surface: #4a9eda;
+
+  /* ── Terrain ── */
+  --ground: #3d2b1f;
+  --ground-light: #5c3d2e;
+  --ground-grass: #2d5a1e;
+  --ground-grass-light: #4a8b3a;
+
+  /* ── Dam ── */
+  --concrete: #7a7a7a;
+  --concrete-dark: #555;
+  --concrete-light: #999;
+
+  /* ── UI ── */
+  --pixel-border: #111;
+  --text-glow: #0ff;
+  --danger: #e74c3c;
+  --warn: #f39c12;
+  --ok: #2ecc71;
+  --star: #ffe66d;
+
+  /* ── LED Billboard ── */
+  --led-red: #ff3333;
+  --led-red-dim: #661111;
+  --led-bg: #111;
+
+  /* ── Ambient (time-driven) ── */
+  --ambient-brightness: 1;
+  --ambient-overlay: rgba(0, 0, 0, 0);
+  --city-hue-rotate: 0deg;
+  --city-brightness: 1;
+  --city-contrast: 1;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Press Start 2P', monospace;
+  background: #000;
+  color: #fff;
+}

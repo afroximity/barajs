@@ -1,0 +1,220 @@
+/* ══════════════════════════════════════════════════════
+   BARA.JS 2.0 — Part 3: LED Billboard, UI, Loading
+   ══════════════════════════════════════════════════════ */
+
+/* ── LED BILLBOARD ── */
+.led-billboard {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  width: min(92vw, 700px);
+}
+.led-frame {
+  background: #2a2a2a;
+  border: 3px solid #444;
+  border-top: 4px solid #555;
+  border-bottom: 4px solid #333;
+  padding: 2px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5), inset 0 0 8px rgba(0,0,0,0.5);
+  position: relative;
+}
+.led-frame::before, .led-frame::after {
+  content: '';
+  position: absolute;
+  width: 6px; height: 6px;
+  background: #555;
+  border: 1px solid #666;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.led-frame::before { left: -3px; }
+.led-frame::after { right: -3px; }
+.led-screen {
+  background: #0a0a0a;
+  overflow: hidden;
+  height: 22px;
+  position: relative;
+}
+.led-text {
+  position: absolute;
+  white-space: nowrap;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  line-height: 22px;
+  color: #ff3333;
+  text-shadow: 0 0 4px #ff3333, 0 0 10px rgba(255,51,51,0.4);
+  animation: ledScroll var(--led-duration, 30s) linear infinite;
+}
+@keyframes ledScroll {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(var(--led-end, -100%)); }
+}
+.led-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(0,0,0,0.2) 2px, rgba(0,0,0,0.2) 4px);
+  pointer-events: none;
+}
+
+/* ── UI OVERLAYS ── */
+.status-badge {
+  position: fixed;
+  top: 16px; left: 16px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  border: 2px solid rgba(255,255,255,0.1);
+  padding: 6px 10px;
+  font-size: 6px;
+  font-family: 'Press Start 2P', monospace;
+}
+.status-dot {
+  width: 6px; height: 6px;
+  animation: pulseDot 2s ease-in-out infinite;
+}
+@keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+.weather-widget {
+  position: fixed;
+  top: 16px; right: 16px;
+  z-index: 50;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  border: 2px solid rgba(255,255,255,0.1);
+  padding: 8px 12px;
+  font-family: 'Press Start 2P', monospace;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 7px;
+}
+.weather-temp {
+  font-size: 10px;
+  color: #ffe66d;
+  text-shadow: 0 0 6px rgba(255,230,109,0.4);
+}
+.weather-icon-pixel { font-size: 14px; line-height: 1; }
+.weather-time { color: #888; font-size: 6px; }
+
+/* Dam popup */
+.dam-popup {
+  position: absolute;
+  bottom: 55%;
+  left: 8%;
+  z-index: 30;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(6px);
+  border: 2px solid rgba(255,255,255,0.15);
+  padding: 12px 16px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  min-width: 220px;
+  pointer-events: none;
+  animation: popupFadeIn .3s ease-out;
+}
+@keyframes popupFadeIn {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.dam-popup-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(255,255,255,0.1);
+}
+.dam-popup-row:last-child { border-bottom: none; }
+.dam-popup-label { color: #888; }
+.dam-popup-value { color: #3282b8; }
+
+/* Attribution */
+.attribution {
+  position: fixed;
+  bottom: 60px; right: 16px;
+  z-index: 50;
+  font-size: 5px;
+  color: #555;
+  font-family: 'Press Start 2P', monospace;
+  text-align: right;
+}
+.attribution a { color: #3282b8; text-decoration: none; }
+
+/* ── LOADING ── */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: #0a0a1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: opacity .8s ease;
+}
+.loading-overlay.hide { opacity: 0; pointer-events: none; }
+.loading-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(8px, 2vw, 14px);
+  color: #ffe66d;
+  text-shadow: 0 0 15px #ffe66d;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.loading-subtitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(5px, 1vw, 7px);
+  color: #666;
+  margin-bottom: 20px;
+}
+.loading-bar {
+  width: 200px; height: 12px;
+  border: 3px solid #333;
+  background: #111;
+  overflow: hidden;
+}
+.loading-bar-inner {
+  height: 100%;
+  background: #3282b8;
+  animation: loadBar 2s ease-in-out infinite;
+}
+@keyframes loadBar { 0% { width: 0%; } 50% { width: 80%; } 100% { width: 100%; } }
+.loading-pixel { font-size: 20px; margin-bottom: 16px; animation: loadPulse 1.5s ease-in-out infinite; }
+@keyframes loadPulse { 0%, 100% { transform: scale(1); opacity: .7; } 50% { transform: scale(1.2); opacity: 1; } }
+
+/* Error toast */
+.error-toast {
+  position: fixed;
+  top: 16px; left: 50%;
+  transform: translateX(-50%);
+  background: #e74c3c;
+  border: 3px solid #000;
+  padding: 8px 16px;
+  font-size: 6px;
+  z-index: 999;
+  font-family: 'Press Start 2P', monospace;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+  animation: toastIn .3s ease-out;
+}
+@keyframes toastIn {
+  0% { transform: translateX(-50%) translateY(-20px); opacity: 0; }
+  100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .led-billboard { bottom: 16px; }
+  .led-text { font-size: 6px; line-height: 18px; }
+  .led-screen { height: 18px; }
+  .weather-widget { font-size: 5px; padding: 5px 8px; }
+  .weather-temp { font-size: 8px; }
+  .attribution { display: none; }
+  .bird { display: none; }
+}
+@media (max-width: 480px) {
+  .dam-popup { font-size: 5px; min-width: 180px; }
+}
