@@ -869,6 +869,13 @@ export default function App() {
 
   // Theme
   const [theme, setTheme] = useState('classic')
+  const [themeLoading, setThemeLoading] = useState(false)
+
+  const handleThemeChange = useCallback((newTheme) => {
+    if (newTheme === theme) return
+    setThemeLoading(true)
+    setTheme(newTheme)
+  }, [theme])
 
   // Debug overrides (dev only)
   const [debugOverrides, setDebugOverrides] = useState({ time: null, weather: null, dam: null })
@@ -993,8 +1000,8 @@ export default function App() {
 
   return (
     <>
-      {/* Loading Screen */}
-      <div className={`loading-overlay${loading ? '' : ' hide'}`}>
+      {/* Loading Screen — shown on initial load and theme switches */}
+      <div className={`loading-overlay${(loading || themeLoading) ? '' : ' hide'}`}>
         <div className="loading-pixel">🏔️</div>
         <div className="loading-title">ANKARA BARAJ</div>
         <div className="loading-subtitle">PIXEL ART DASHBOARD v2.0</div>
@@ -1070,6 +1077,7 @@ export default function App() {
             alt="Ankara Dam Scenery"
             className="scenery-img"
             style={{ filter: `brightness(${cityBrightness})` }}
+            onLoad={() => setThemeLoading(false)}
           />
 
           {/* Moon light cast on scenery */}
@@ -1119,7 +1127,7 @@ export default function App() {
         />
 
         {/* Theme Selector */}
-        <ThemeSelector theme={theme} setTheme={setTheme} />
+        <ThemeSelector theme={theme} setTheme={handleThemeChange} />
 
         {/* ── FUTURE: new themes — add bgSrc case above, drop PNG in /public ── */}
 
