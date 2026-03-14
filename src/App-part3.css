@@ -5,7 +5,7 @@
 /* ── STATS PANEL ── */
 .stats-panel {
   position: fixed;
-  bottom: 60px;
+  bottom: 44px;
   right: 20px;
   z-index: 50;
   width: clamp(550px, 50vw, 750px);
@@ -56,14 +56,17 @@
 .stats-body {
   display: flex;
   padding: 12px 0;
+  min-height: 190px;
+  align-items: stretch;
 }
 .stats-col {
   flex: 1;
-  padding: 0 16px;
+  padding: 6px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  justify-content: space-between;
 }
 .stats-col-status { flex: 0.7; }
 .stats-col-divider {
@@ -113,17 +116,21 @@
 /* Weather mini-grid */
 .stats-weather-grid {
   display: flex;
+  flex-direction: column;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 4px;
+  width: 100%;
+  align-items: center;
 }
 .stats-weather-item {
   display: flex;
   align-items: center;
-  gap: 3px;
-  font-size: 10px;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
   color: #aaa;
 }
-.stats-weather-item-icon { font-size: 12px; line-height: 1; }
+.stats-weather-item-icon { font-size: 14px; line-height: 1; }
 
 /* Progress bars */
 .stats-bar {
@@ -183,11 +190,11 @@
 /* ── LED BILLBOARD ── */
 .led-billboard {
   position: fixed;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 0;
+  left: 0;
+  right: 0;
   z-index: 50;
-  width: min(92vw, 700px);
+  width: 100%;
 }
 .led-frame {
   background: #2a2a2a;
@@ -385,7 +392,7 @@
 
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
-  .led-billboard { bottom: 16px; }
+  .led-billboard { bottom: 0; }
   .led-text { font-size: 6px; line-height: 18px; }
   .led-screen { height: 18px; }
   .weather-widget { font-size: 5px; padding: 5px 8px; }
