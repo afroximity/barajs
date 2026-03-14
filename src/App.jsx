@@ -973,6 +973,13 @@ export default function App() {
     background: `linear-gradient(180deg, ${skyColors.top} 0%, ${skyColors.bot} 60%, #1a1a1a 100%)`,
   }
 
+  // ── Background image selection ──
+  // Classic: moka.png base + moka-night.png fades in with window lights at dusk
+  // Cyberpunk: moka-cyber.png always (PixelLab-generated art drops in here)
+  const bgSrc        = theme === 'cyberpunk' ? '/moka-cyber.png' : '/moka.png'
+  const bloomSrc     = theme === 'cyberpunk' ? '/moka-cyber.png' : '/moka-night.png'
+  const bloomOpacity = theme === 'cyberpunk' ? 0.28 : windowOpacity * 0.45
+
   const ankaraTimeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 
   return (
@@ -1048,12 +1055,36 @@ export default function App() {
           className="scenery-png-layer"
           onClick={() => setShowDamPopup(p => !p)}
         >
+          {/* Base panorama — switches per theme */}
           <img
-            src="/moka.png"
+            src={bgSrc}
             alt="Ankara Dam Scenery"
             className="scenery-img"
             style={{ filter: `brightness(${cityBrightness})` }}
           />
+
+          {/* Night window-lights overlay — fades in at dusk, out at dawn (classic only) */}
+          {theme !== 'cyberpunk' && (
+            <img
+              src="/moka-night.png"
+              alt=""
+              className="scenery-img-overlay"
+              style={{
+                opacity: windowOpacity,
+                filter: `brightness(${cityBrightness})`,
+              }}
+            />
+          )}
+
+          {/* Bloom glow — screen-blended blurred copy makes lit windows/neons bleed */}
+          {bloomOpacity > 0.01 && (
+            <img
+              src={bloomSrc}
+              alt=""
+              className="scenery-bloom"
+              style={{ opacity: bloomOpacity }}
+            />
+          )}
 
           {/* Moon light cast on scenery */}
           {celestial.moonVisible && (
@@ -1104,12 +1135,10 @@ export default function App() {
         {/* Theme Selector */}
         <ThemeSelector theme={theme} setTheme={setTheme} />
 
-        {/* ── FUTURE: Cyberpunk background loader (PixelLab-generated asset) ──
-            Uncomment when /moka-cyber.png is ready.
-            const bgImages = { classic: '/moka.png', cyberpunk: '/moka-cyber.png' }
-            Pass bgSrc={bgImages[theme] || bgImages.classic} to SceneryPNG instead
-            of the hardcoded '/moka.png'. PixelLab sidescroller/topdown tileset
-            generation can produce the cyberpunk city art. */}
+        {/* ── FUTURE: additional theme bg images ──
+            Add entries to bgSrc / bloomSrc / bloomOpacity in the computed-values
+            section above. PixelLab create_sidescroller_tileset or create_tiles_pro
+            can generate new city art; drop PNGs in /public and reference here. */}
 
       </div>
 
