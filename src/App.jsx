@@ -93,13 +93,13 @@ function getStarOpacity(h) {
 
 function getCityBrightness(t) {
   // t = h + m/60 (float)
-  if (t >= 8  && t < 17) return 1
-  if (t >= 17 && t < 19) return lerp(1,    0.78, (t - 17) / 2)   // dusk — gentle fade
+  if (t >= 8 && t < 17) return 1
+  if (t >= 17 && t < 19) return lerp(1, 0.78, (t - 17) / 2)   // dusk — gentle fade
   if (t >= 19 && t < 23) return lerp(0.78, 0.60, (t - 19) / 4)   // evening → midnight
-  if (t >= 23)            return lerp(0.60, 0.52, (t - 23) / 2)   // 23→24 crossing
-  if (t < 1)              return lerp(0.60, 0.52, (t + 1)  / 2)   // 0→1 (same span)
-  if (t >= 1  && t < 5)  return lerp(0.52, 0.44, (t - 1)  / 4)   // deep night
-  if (t >= 5  && t < 8)  return lerp(0.44, 1,    (t - 5)  / 3)   // dawn
+  if (t >= 23) return lerp(0.60, 0.52, (t - 23) / 2)   // 23→24 crossing
+  if (t < 1) return lerp(0.60, 0.52, (t + 1) / 2)   // 0→1 (same span)
+  if (t >= 1 && t < 5) return lerp(0.52, 0.44, (t - 1) / 4)   // deep night
+  if (t >= 5 && t < 8) return lerp(0.44, 1, (t - 5) / 3)   // dawn
   return 0.6
 }
 
@@ -128,9 +128,9 @@ function getStatusColor(pct) {
 }
 
 function getStatusText(pct) {
-  if (pct >= 60) return 'IYI SEVIYE'
-  if (pct >= 30) return 'ORTA SEVIYE'
-  if (pct >= 15) return 'DUSUK SEVIYE'
+  if (pct >= 60) return 'İyi seviye'
+  if (pct >= 30) return 'Orta seviye'
+  if (pct >= 15) return 'Düşük seviye'
   return 'KRITIK SEVIYE!'
 }
 
@@ -566,25 +566,25 @@ function StatsPanel({ toplam, aktif, weather, time, connected, lastUpdate }) {
 
         {/* ── LEFT: BARAJ — spans full height ── */}
         <div className="stats-cell stats-cell--baraj">
-          <div className="stats-cell-label"><span>🏗️</span> BARAJ</div>
-
+          <div className="stats-cell-label"><span style={{ fontSize: "clamp(22px, 2vmin, 20px)" }}>🏗️</span> BARAJ</div>
+          <div className="stats-dam-tag">TOPLAM</div>
           <div className="stats-dam-pct" style={{ color: statusColor }}>
             %{toplam > 0 ? toplam.toFixed(1) : '--'}
           </div>
           <div className="stats-bar">
             <div className="stats-bar-fill" style={{ width: `${Math.min(toplam, 100)}%`, background: statusColor }} />
           </div>
-          <div className="stats-dam-tag">TOPLAM</div>
 
           <div className="stats-dam-inner-sep" />
 
+          <div className="stats-dam-tag">AKTİF</div>
           <div className="stats-dam-pct" style={{ color: aktifColor }}>
             %{aktif > 0 ? aktif.toFixed(1) : '--'}
           </div>
           <div className="stats-bar">
             <div className="stats-bar-fill" style={{ width: `${Math.min(aktif, 100)}%`, background: aktifColor }} />
           </div>
-          <div className="stats-dam-tag">AKTİF</div>
+          <div className="stats-dam-inner-sep" />
 
           <div className="stats-status" style={{ color: statusColor }}>{statusText}</div>
         </div>
@@ -592,7 +592,7 @@ function StatsPanel({ toplam, aktif, weather, time, connected, lastUpdate }) {
         {/* ── TOP RIGHT: HAVA ── */}
         <div className="stats-cell stats-cell--hava">
           <div className="stats-cell-label">
-            <span style={{ fontSize: 'clamp(12px, 2vmin, 20px)' }}>{getWeatherEmoji(weather.code)}</span> HAVA
+            <span style={{ fontSize: 'clamp(22px, 2vmin, 20px)' }}>{getWeatherEmoji(weather.code)}</span> HAVA
           </div>
           <div className="stats-temp-huge">
             {weather.temp !== null ? `${Math.round(weather.temp)}°` : '--°'}
@@ -615,7 +615,7 @@ function StatsPanel({ toplam, aktif, weather, time, connected, lastUpdate }) {
 
         {/* ── BOTTOM RIGHT: DURUM ── */}
         <div className="stats-cell stats-cell--durum">
-          <div className="stats-cell-label"><span>📡</span> DURUM</div>
+          <div className="stats-cell-label"><span style={{ fontSize: "clamp(22px, 2vmin, 20px)" }}>📡</span> DURUM</div>
           <div className="stats-status-big">
             <span className="stats-dot-big" style={{ background: connected ? '#2ecc71' : '#e74c3c' }} />
             <span className="stats-status-text" style={{ color: connected ? '#2ecc71' : '#e74c3c' }}>
