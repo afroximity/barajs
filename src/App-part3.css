@@ -2,14 +2,41 @@
    BARA.JS 2.0 — Part 3: Stats Panel, LED Billboard, UI, Loading
    ══════════════════════════════════════════════════════ */
 
-/* ── STATS PANEL — portrait layout ── */
+/* ── SCENE HEADER BAR — reserved for pixel art ── */
+.scene-header-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(48px, 7vh, 80px);
+  z-index: 60;
+  background: rgba(6, 6, 18, 0.85);
+  backdrop-filter: blur(6px);
+  border-bottom: 2px solid rgba(50, 130, 184, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.scene-header-placeholder {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(6px, 1.2vmin, 10px);
+  color: rgba(50, 130, 184, 0.25);
+  letter-spacing: 4px;
+}
+
+/* ── STATS PANEL — square responsive billboard ── */
 .stats-panel {
   position: fixed;
-  bottom: 44px;
+  bottom: clamp(32px, 5vh, 48px);
   right: 20px;
   z-index: 50;
-  width: clamp(280px, 22vw, 350px);
-  background: rgba(8, 8, 20, 0.9);
+  /* vmin keeps it square and bounded by the shorter viewport axis */
+  width: clamp(260px, 45vmin, 500px);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 8, 20, 0.92);
   backdrop-filter: blur(8px);
   border: 4px solid rgba(255, 255, 255, 0.12);
   border-image: linear-gradient(90deg, rgba(50, 130, 184, 0.6), rgba(255, 230, 109, 0.3), rgba(50, 130, 184, 0.6)) 1;
@@ -27,63 +54,77 @@
 /* Header */
 .stats-header {
   background: linear-gradient(90deg, #1a2a44, #0d1b2a);
-  padding: 12px 20px;
-  font-size: 16px;
+  padding: 8px 16px;
+  font-size: clamp(8px, 1.4vmin, 14px);
   color: #ffe66d;
   text-shadow: 0 0 8px rgba(255, 230, 109, 0.5);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   border-bottom: 2px solid rgba(255, 255, 255, 0.08);
   letter-spacing: 2px;
+  flex-shrink: 0;
 }
-.stats-header-icon { font-size: 20px; line-height: 1; }
+.stats-header-icon { font-size: clamp(12px, 2vmin, 20px); line-height: 1; }
 .stats-header-time {
   margin-left: auto;
-  font-size: 20px;
+  font-size: clamp(10px, 2vmin, 20px);
   color: #ffe66d;
   text-shadow: 0 0 8px rgba(255, 230, 109, 0.5);
 }
 .stats-header-live {
-  font-size: 9px;
+  font-size: clamp(6px, 0.9vmin, 9px);
   color: #2ecc71;
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-/* Portrait body — stacked sections */
+/* 2×2 grid body */
 .stats-body {
-  display: flex;
-  flex-direction: column;
-  padding: 8px 0;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
 }
-.stats-col {
-  padding: 12px 20px;
+.stats-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  gap: 6px;
+  padding: 20px;
+  gap: clamp(4px, 0.7vmin, 8px);
 }
-.stats-col-status { /* no special sizing in portrait */ }
-.stats-col-divider {
+/* BARAJ spans full left column */
+.stats-cell--baraj {
+  grid-row: 1 / 3;
+  border-right: 1px solid rgba(50, 130, 184, 0.2);
+}
+.stats-cell--hava {
+  border-bottom: 1px solid rgba(50, 130, 184, 0.2);
+}
+.stats-cell--durum { /* no extra borders */ }
+
+/* Horizontal separator between the two dam percentages */
+.stats-dam-inner-sep {
+  width: 60%;
   height: 1px;
-  width: calc(100% - 40px);
-  align-self: center;
-  background: linear-gradient(90deg, transparent, rgba(50, 130, 184, 0.4), transparent);
+  background: rgba(255, 255, 255, 0.08);
+  margin: clamp(2px, 0.5vmin, 6px) 0;
 }
-.stats-col-title {
-  font-size: 10px;
+
+.stats-cell-label {
+  font-size: clamp(6px, 1vmin, 10px);
   color: #3282b8;
   text-shadow: 0 0 4px rgba(50, 130, 184, 0.3);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
-.stats-col-icon { font-size: 16px; line-height: 1; }
 
-/* Big values */
+/* Legacy big values (kept for compatibility) */
 .stats-big-value {
   font-size: 26px;
   font-weight: bold;
@@ -100,7 +141,7 @@
   letter-spacing: 1px;
 }
 .stats-status {
-  font-size: 8px;
+  font-size: clamp(5px, 1vmin, 9px);
   text-shadow: 0 0 6px currentColor;
 }
 .stats-temp-big {
@@ -108,23 +149,82 @@
   text-shadow: 0 0 10px rgba(255, 230, 109, 0.5);
 }
 
-/* Weather mini-grid */
-.stats-weather-grid {
+/* ── DAM — side-by-side percentages ── */
+.stats-dam-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.stats-dam-block {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: 100%;
   align-items: center;
+  gap: 5px;
+}
+.stats-dam-pct {
+  font-size: clamp(14px, 4vmin, 30px);
+  font-weight: bold;
+  line-height: 1;
+  text-shadow: 0 0 12px currentColor;
+  letter-spacing: -1px;
+}
+.stats-dam-sep {
+  width: 1px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+.stats-dam-tag {
+  font-size: clamp(5px, 0.8vmin, 8px);
+  color: #555;
+  letter-spacing: 1px;
+}
+
+/* ── WEATHER ── */
+.stats-temp-huge {
+  font-size: clamp(20px, 5.5vmin, 42px);
+  color: #ffe66d;
+  text-shadow: 0 0 14px rgba(255, 230, 109, 0.6);
+  line-height: 1;
+  letter-spacing: -2px;
+}
+.stats-temp-desc {
+  font-size: clamp(5px, 0.8vmin, 8px);
+  color: #888;
+  letter-spacing: 1px;
+}
+.stats-weather-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 .stats-weather-item {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 4px;
+  font-size: clamp(6px, 1vmin, 10px);
   color: #aaa;
 }
-.stats-weather-item-icon { font-size: 14px; line-height: 1; }
+.stats-weather-item-icon { font-size: clamp(10px, 1.6vmin, 14px); line-height: 1; }
+
+/* ── STATUS ── */
+.stats-status-big {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.stats-status-text {
+  font-size: clamp(10px, 2.5vmin, 20px);
+  text-shadow: 0 0 10px currentColor;
+  letter-spacing: 1px;
+}
 
 /* Progress bars */
 .stats-bar {
@@ -166,11 +266,11 @@
   color: #555;
 }
 .stats-update-time {
-  font-size: 10px;
+  font-size: clamp(6px, 1.2vmin, 11px);
   color: #888;
 }
 .stats-footer-inline {
-  font-size: 5px;
+  font-size: clamp(4px, 0.7vmin, 6px);
   color: #444;
   letter-spacing: 1px;
   line-height: 1.6;
@@ -239,17 +339,17 @@
 .led-screen {
   background: #0a0a0a;
   overflow: hidden;
-  height: 22px;
+  height: clamp(28px, 4vh, 40px);
   position: relative;
 }
 .led-text {
   position: absolute;
   white-space: nowrap;
   font-family: 'Press Start 2P', monospace;
-  font-size: 8px;
-  line-height: 22px;
+  font-size: clamp(10px, 1.4vh, 14px);
+  line-height: clamp(28px, 4vh, 40px);
   color: #ff3333;
-  text-shadow: 0 0 4px #ff3333, 0 0 10px rgba(255,51,51,0.4);
+  text-shadow: 0 0 6px #ff3333, 0 0 14px rgba(255,51,51,0.5);
   animation: ledScroll var(--led-duration, 30s) linear infinite;
 }
 @keyframes ledScroll {
@@ -360,7 +460,7 @@
   .led-text { font-size: 6px; line-height: 18px; }
   .led-screen { height: 18px; }
   .bird { display: none; }
-  .stats-panel { width: clamp(220px, 60vw, 300px); font-size: 11px; }
+  /* Square panel still scales via vmin — no override needed */
 }
 @media (max-width: 480px) {
   .dam-popup { font-size: 5px; min-width: 180px; }

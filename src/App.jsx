@@ -546,10 +546,11 @@ function StatsPanel({ toplam, aktif, weather, time, connected, lastUpdate }) {
   const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
   const statusColor = getStatusColor(toplam)
   const statusText = getStatusText(toplam)
+  const aktifColor = getStatusColor(aktif)
 
   return (
     <div className="stats-panel">
-      {/* Header bar */}
+      {/* Header */}
       <div className="stats-header">
         <span className="stats-header-icon">🏔️</span>
         <span>ANKARA</span>
@@ -560,87 +561,71 @@ function StatsPanel({ toplam, aktif, weather, time, connected, lastUpdate }) {
         </span>
       </div>
 
-      {/* Landscape 3-column body */}
+      {/* 3-section grid: BARAJ spans left column, HAVA+DURUM stack right */}
       <div className="stats-body">
 
-        {/* Column 1: Dam */}
-        <div className="stats-col">
-          <div className="stats-col-title">
-            <span className="stats-col-icon">🏗️</span> BARAJ
-          </div>
-          <div className="stats-big-value" style={{ color: statusColor }}>
+        {/* ── LEFT: BARAJ — spans full height ── */}
+        <div className="stats-cell stats-cell--baraj">
+          <div className="stats-cell-label"><span>🏗️</span> BARAJ</div>
+
+          <div className="stats-dam-pct" style={{ color: statusColor }}>
             %{toplam > 0 ? toplam.toFixed(1) : '--'}
           </div>
-          <div className="stats-big-label">TOPLAM</div>
           <div className="stats-bar">
             <div className="stats-bar-fill" style={{ width: `${Math.min(toplam, 100)}%`, background: statusColor }} />
           </div>
-          <div className="stats-mid-value" style={{ color: getStatusColor(aktif) }}>
+          <div className="stats-dam-tag">TOPLAM</div>
+
+          <div className="stats-dam-inner-sep" />
+
+          <div className="stats-dam-pct" style={{ color: aktifColor }}>
             %{aktif > 0 ? aktif.toFixed(1) : '--'}
           </div>
-          <div className="stats-big-label">AKTIF</div>
           <div className="stats-bar">
-            <div className="stats-bar-fill" style={{ width: `${Math.min(aktif, 100)}%`, background: getStatusColor(aktif) }} />
+            <div className="stats-bar-fill" style={{ width: `${Math.min(aktif, 100)}%`, background: aktifColor }} />
           </div>
+          <div className="stats-dam-tag">AKTİF</div>
+
           <div className="stats-status" style={{ color: statusColor }}>{statusText}</div>
         </div>
 
-        {/* Column divider */}
-        <div className="stats-col-divider" />
-
-        {/* Column 2: Weather */}
-        <div className="stats-col">
-          <div className="stats-col-title">
-            <span className="stats-col-icon">{getWeatherEmoji(weather.code)}</span> HAVA
+        {/* ── TOP RIGHT: HAVA ── */}
+        <div className="stats-cell stats-cell--hava">
+          <div className="stats-cell-label">
+            <span style={{ fontSize: 'clamp(12px, 2vmin, 20px)' }}>{getWeatherEmoji(weather.code)}</span> HAVA
           </div>
-          <div className="stats-big-value stats-temp-big">
+          <div className="stats-temp-huge">
             {weather.temp !== null ? `${Math.round(weather.temp)}°` : '--°'}
           </div>
           {weather.description && (
-            <div className="stats-big-label">{weather.description.toUpperCase()}</div>
+            <div className="stats-temp-desc">{weather.description.toUpperCase()}</div>
           )}
-          <div className="stats-weather-grid">
+          <div className="stats-weather-row">
             {weather.feelsLike !== null && (
-              <div className="stats-weather-item">
-                <span className="stats-weather-item-icon">🌡️</span>
-                <span>{Math.round(weather.feelsLike)}°</span>
-              </div>
+              <div className="stats-weather-item">🌡️ {Math.round(weather.feelsLike)}°</div>
             )}
             {weather.wind !== null && (
-              <div className="stats-weather-item">
-                <span className="stats-weather-item-icon">💨</span>
-                <span>{weather.wind.toFixed(1)}</span>
-              </div>
+              <div className="stats-weather-item">💨 {weather.wind.toFixed(1)}</div>
             )}
             {weather.humidity !== null && (
-              <div className="stats-weather-item">
-                <span className="stats-weather-item-icon">💧</span>
-                <span>%{weather.humidity}</span>
-              </div>
+              <div className="stats-weather-item">💧 %{weather.humidity}</div>
             )}
           </div>
         </div>
 
-        {/* Column divider */}
-        <div className="stats-col-divider" />
-
-        {/* Column 3: Status */}
-        <div className="stats-col stats-col-status">
-          <div className="stats-col-title">
-            <span className="stats-col-icon">📡</span> DURUM
-          </div>
-          <div className="stats-connection">
+        {/* ── BOTTOM RIGHT: DURUM ── */}
+        <div className="stats-cell stats-cell--durum">
+          <div className="stats-cell-label"><span>📡</span> DURUM</div>
+          <div className="stats-status-big">
             <span className="stats-dot-big" style={{ background: connected ? '#2ecc71' : '#e74c3c' }} />
-            <span style={{ color: connected ? '#2ecc71' : '#e74c3c' }}>
+            <span className="stats-status-text" style={{ color: connected ? '#2ecc71' : '#e74c3c' }}>
               {connected ? 'CANLI' : 'KOPUK'}
             </span>
           </div>
-          <div className="stats-update-label">SON GUNCELLEME</div>
           <div className="stats-update-time">{lastUpdate}</div>
-          <div className="stats-footer-inline">
-            ASKI.GOV.TR<br/>BARA.JS v2.0
-          </div>
+          <div className="stats-footer-inline">ASKI.GOV.TR · BARA.JS v2</div>
         </div>
+
       </div>
     </div>
   )
@@ -992,6 +977,11 @@ export default function App() {
 
       {/* ═══ MAIN SCENE ═══ */}
       <div className="ankara-scene">
+
+        {/* 0. Pixel art header bar — reserved space */}
+        <div className="scene-header-bar">
+          <span className="scene-header-placeholder">[ PIXEL ART HEADER ]</span>
+        </div>
 
         {/* 1. Sky */}
         <div className="sky-layer" style={skyStyle} />
