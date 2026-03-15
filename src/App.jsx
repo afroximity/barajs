@@ -215,22 +215,23 @@ function CloudLayer({ weatherCondition }) {
 }
 
 function RainEffect({ condition }) {
-  const count = condition === 'drizzle' ? 40 : 80
+  const count = condition === 'drizzle' ? 70 : 160
   const drops = useMemo(() =>
     Array.from({ length: count }, (_, i) => ({
       key: i,
-      left: Math.random() * 100 + '%',
-      height: 8 + Math.random() * 16 + 'px',
-      duration: 0.4 + Math.random() * 0.6 + 's',
+      left: Math.random() * 110 - 5 + '%',
+      height: condition === 'drizzle' ? 6 + Math.random() * 10 + 'px' : 16 + Math.random() * 28 + 'px',
+      duration: condition === 'drizzle' ? 0.6 + Math.random() * 0.5 + 's' : 0.2 + Math.random() * 0.25 + 's',
       delay: Math.random() * 2 + 's',
-    })), [count]
+      opacity: condition === 'drizzle' ? 0.4 + Math.random() * 0.3 : 0.6 + Math.random() * 0.35,
+    })), [count, condition]
   )
   return (
     <>
       <div className="weather-rain">
         {drops.map(d => (
           <div key={d.key} className="raindrop" style={{
-            left: d.left, height: d.height,
+            left: d.left, height: d.height, opacity: d.opacity,
             animationDuration: d.duration,
             animationDelay: d.delay,
           }} />
@@ -243,19 +244,20 @@ function RainEffect({ condition }) {
 
 function SnowEffect() {
   const flakes = useMemo(() =>
-    Array.from({ length: 50 }, (_, i) => ({
+    Array.from({ length: 110 }, (_, i) => ({
       key: i,
-      left: Math.random() * 100 + '%',
-      size: 2 + Math.random() * 3 + 'px',
-      duration: 4 + Math.random() * 6 + 's',
+      left: Math.random() * 110 - 5 + '%',
+      size: 3 + Math.random() * 5 + 'px',
+      duration: 3 + Math.random() * 5 + 's',
       delay: Math.random() * 4 + 's',
+      opacity: 0.6 + Math.random() * 0.4,
     })), []
   )
   return (
     <div className="weather-snow">
       {flakes.map(f => (
         <div key={f.key} className="snowflake" style={{
-          left: f.left, width: f.size, height: f.size,
+          left: f.left, width: f.size, height: f.size, opacity: f.opacity,
           animationDuration: f.duration,
           animationDelay: f.delay,
         }} />
@@ -920,8 +922,9 @@ export default function App() {
     try {
       const key = import.meta.env.VITE_WEATHER_API_KEY
       if (!key) return
+      // Milli Kütüphane, Çankaya/Ankara — 39.9208°N 32.8541°E
       const res = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?q=Ankara,TR&units=metric&lang=tr&appid=${key}`
+        `https://api.openweathermap.org/data/2.5/weather?lat=39.9208&lon=32.8541&units=metric&lang=tr&appid=${key}`
       )
       if (!res.ok) return
       const data = await res.json()
@@ -963,7 +966,7 @@ export default function App() {
   // ── Computed values (with debug overrides) ──
   const effectiveTime = debugOverrides.time || time
   const effectiveWeather = debugOverrides.weather
-    ? { temp: debugOverrides.weather.temp, code: debugOverrides.weather.code, description: '' }
+    ? { temp: debugOverrides.weather.temp, code: debugOverrides.weather.code, description: '', wind: null, humidity: null, feelsLike: null }
     : weather
   const effectiveToplam = debugOverrides.dam ? debugOverrides.dam.toplam : toplam
   const effectiveAktif = debugOverrides.dam ? debugOverrides.dam.aktif : aktif
