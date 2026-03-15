@@ -647,37 +647,14 @@ function StatsPanel({ toplam, aktif, weather, time, connected, lastUpdate }) {
 }
 
 // ═══════════════════════════════════════
-// THEME SELECTOR
+// GIF PLAY / PAUSE
 // ═══════════════════════════════════════
 
-const THEMES = [
-  { id: 'classic',   label: '◈ KLASİK' },
-  { id: 'cyberpunk', label: '⬡ CYBER'  },
-]
-
-function ThemeSelector({ theme, setTheme, gifMode, setGifMode }) {
+function PlayPauseBtn({ paused, onToggle }) {
   return (
-    <div className="theme-selector">
-      <div className="theme-selector-label">TEMA</div>
-      {THEMES.map(t => (
-        <button
-          key={t.id}
-          className={`theme-btn${theme === t.id ? ' active' : ''}`}
-          onClick={() => setTheme(t.id)}
-        >
-          {t.label}
-        </button>
-      ))}
-      <div className="theme-selector-sep" />
-      <button
-        className={`theme-btn theme-btn-exp${gifMode ? ' active' : ''}`}
-        onClick={() => setGifMode(g => !g)}
-        title="Experimental GIF background"
-      >
-        ▶ GIF
-      </button>
-      {gifMode && <span className="theme-exp-badge">EXP</span>}
-    </div>
+    <button className={`gif-playpause${paused ? ' paused' : ''}`} onClick={onToggle} title={paused ? 'Oynat' : 'Durdur'}>
+      {paused ? '▶' : '⏸'}
+    </button>
   )
 }
 
@@ -878,16 +855,8 @@ export default function App() {
     return { h: a.getHours(), m: a.getMinutes() }
   })
 
-  // Theme
-  const [theme, setTheme] = useState('classic')
-  const [themeLoading, setThemeLoading] = useState(false)
-  const [gifMode, setGifMode] = useState(false)
-
-  const handleThemeChange = useCallback((newTheme) => {
-    if (newTheme === theme) return
-    setThemeLoading(true)
-    setTheme(newTheme)
-  }, [theme])
+  // GIF playback
+  const [gifPaused, setGifPaused] = useState(false)
 
   // Debug overrides (dev only)
   const [debugOverrides, setDebugOverrides] = useState({ time: null, weather: null, dam: null })
@@ -998,26 +967,20 @@ export default function App() {
     background: `linear-gradient(180deg, ${skyColors.top} 0%, ${skyColors.bot} 60%, #1a1a1a 100%)`,
   }
 
-  // ── Background image selection — one image at a time ──
-  // GIF mode (experimental): always moka.gif, overrides everything
-  // Cyberpunk: moka-cyber.png
-  // Classic night 18:00→03:00: moka-night.png (lights on)
-  // Classic day / sleep: moka.png
+  // ── Background image ──
+  // Playing: moka.gif always
+  // Paused:  time-appropriate static (moka-night.png 18:00→03:00, moka.png otherwise)
   const nightLightsOn = h >= 18 || h < 3
-  const bgSrc = gifMode
-    ? '/moka.gif'
-    : theme === 'cyberpunk'
-      ? '/moka-cyber.png'
-      : nightLightsOn
-        ? '/moka-night.png'
-        : '/moka.png'
+  const bgSrc = gifPaused
+    ? (nightLightsOn ? '/moka-night.png' : '/moka.png')
+    : '/moka.gif'
 
   const ankaraTimeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 
   return (
     <>
-      {/* Loading Screen — shown on initial load and theme switches */}
-      <div className={`loading-overlay${(loading || themeLoading) ? '' : ' hide'}`}>
+      {/* Loading Screen */}
+      <div className={`loading-overlay${loading ? '' : ' hide'}`}>
         <div className="loading-pixel">🏔️</div>
         <div className="loading-title">ANKARA BARAJ</div>
         <div className="loading-subtitle">PIXEL ART DASHBOARD v2.0</div>
@@ -1028,7 +991,7 @@ export default function App() {
       {error && <div className="error-toast">⚠ VERI ALINAMADI! TEKRAR DENENIYOR...</div>}
 
       {/* ═══ MAIN SCENE ═══ */}
-      <div className="ankara-scene" data-theme={theme}>
+      <div className="ankara-scene">
 
         {/* 1. Sky */}
         <div className="sky-layer" style={skyStyle} />
@@ -1093,7 +1056,6 @@ export default function App() {
             alt="Ankara Dam Scenery"
             className="scenery-img"
             style={{ filter: `brightness(${cityBrightness})` }}
-            onLoad={() => setThemeLoading(false)}
           />
 
           {/* Moon light cast on scenery */}
@@ -1142,10 +1104,8 @@ export default function App() {
           connected={connected}
         />
 
-        {/* Theme Selector */}
-        <ThemeSelector theme={theme} setTheme={handleThemeChange} gifMode={gifMode} setGifMode={setGifMode} />
-
-        {/* ── FUTURE: new themes — add bgSrc case above, drop PNG in /public ── */}
+        {/* GIF play/pause */}
+        <PlayPauseBtn paused={gifPaused} onToggle={() => setGifPaused(p => !p)} />
 
       </div>
 
