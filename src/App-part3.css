@@ -282,6 +282,40 @@
   color: #3282b8;
   text-shadow: 0 0 6px rgba(50, 130, 184, 0.5);
 }
+.theme-selector-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 2px;
+}
+.theme-btn-exp {
+  border-color: rgba(255, 180, 0, 0.15);
+  color: #664400;
+}
+.theme-btn-exp:hover {
+  color: #ffaa00;
+  border-color: rgba(255, 170, 0, 0.35);
+}
+.theme-btn-exp.active {
+  background: rgba(255, 160, 0, 0.12);
+  border-color: rgba(255, 160, 0, 0.55);
+  color: #ffaa00;
+  text-shadow: 0 0 6px rgba(255, 160, 0, 0.5);
+}
+.theme-exp-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 4px;
+  color: #ffaa00;
+  background: rgba(255, 160, 0, 0.12);
+  border: 1px solid rgba(255, 160, 0, 0.4);
+  padding: 2px 4px;
+  letter-spacing: 1px;
+  animation: expBlink 2s step-end infinite;
+}
+@keyframes expBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
 
 /* ── CYBERPUNK THEME — .ankara-scene[data-theme="cyberpunk"] ── */
 

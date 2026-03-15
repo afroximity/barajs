@@ -655,7 +655,7 @@ const THEMES = [
   { id: 'cyberpunk', label: '⬡ CYBER'  },
 ]
 
-function ThemeSelector({ theme, setTheme }) {
+function ThemeSelector({ theme, setTheme, gifMode, setGifMode }) {
   return (
     <div className="theme-selector">
       <div className="theme-selector-label">TEMA</div>
@@ -668,6 +668,15 @@ function ThemeSelector({ theme, setTheme }) {
           {t.label}
         </button>
       ))}
+      <div className="theme-selector-sep" />
+      <button
+        className={`theme-btn theme-btn-exp${gifMode ? ' active' : ''}`}
+        onClick={() => setGifMode(g => !g)}
+        title="Experimental GIF background"
+      >
+        ▶ GIF
+      </button>
+      {gifMode && <span className="theme-exp-badge">EXP</span>}
     </div>
   )
 }
@@ -872,6 +881,7 @@ export default function App() {
   // Theme
   const [theme, setTheme] = useState('classic')
   const [themeLoading, setThemeLoading] = useState(false)
+  const [gifMode, setGifMode] = useState(false)
 
   const handleThemeChange = useCallback((newTheme) => {
     if (newTheme === theme) return
@@ -989,15 +999,18 @@ export default function App() {
   }
 
   // ── Background image selection — one image at a time ──
-  // Classic: night lights ON  18:00→03:00 (moka-night.png)
-  //          night lights OFF 03:00→18:00 (moka.png — city asleep, dark tint stays)
-  // Cyberpunk: always moka-cyber.png
+  // GIF mode (experimental): always moka.gif, overrides everything
+  // Cyberpunk: moka-cyber.png
+  // Classic night 18:00→03:00: moka-night.png (lights on)
+  // Classic day / sleep: moka.png
   const nightLightsOn = h >= 18 || h < 3
-  const bgSrc = theme === 'cyberpunk'
-    ? '/moka-cyber.png'
-    : nightLightsOn
-      ? '/moka-night.png'
-      : '/moka.png'
+  const bgSrc = gifMode
+    ? '/moka.gif'
+    : theme === 'cyberpunk'
+      ? '/moka-cyber.png'
+      : nightLightsOn
+        ? '/moka-night.png'
+        : '/moka.png'
 
   const ankaraTimeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 
@@ -1130,7 +1143,7 @@ export default function App() {
         />
 
         {/* Theme Selector */}
-        <ThemeSelector theme={theme} setTheme={handleThemeChange} />
+        <ThemeSelector theme={theme} setTheme={handleThemeChange} gifMode={gifMode} setGifMode={setGifMode} />
 
         {/* ── FUTURE: new themes — add bgSrc case above, drop PNG in /public ── */}
 
