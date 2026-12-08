@@ -1,16 +1,28 @@
-# React + Vite
+# barajs
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Live reservoir levels for Ankara, shown as an animated pixel-art scene instead of a table.
 
-Currently, two official plugins are available:
+The page reads the current reservoir figures published by ASKİ (Ankara Water and Sewerage Administration) and draws them into a view of the city whose sky, sun and moon follow Ankara local time.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## What is in it
 
-## React Compiler
+- **Scene**: a pixel-art Ankara skyline with a day and night cycle. Sky colours are interpolated between fixed phases for dawn, noon, sunset and night, using Ankara time (UTC+3) whatever the visitor's timezone is.
+- **Data**: a stats panel and an LED-style billboard with the latest reservoir figures.
+- **API proxy**: `api/baraj.js` is a Vercel serverless function that requests the figures from aski.gov.tr and returns them as JSON. Responses are cached at the edge for 5 minutes, so the source site is not called on every page view.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the ESLint configuration
+React 19, Vite, plain CSS. One serverless function on Vercel. No database and no API keys.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run locally
+
+```sh
+npm install
+npm run dev
+```
+
+The data request goes to `/api/baraj`, which exists only on Vercel. To see live data locally, run the project with `vercel dev`.
+
+## Data source
+
+Reservoir figures belong to ASKİ and are read from its public website. This project is not affiliated with ASKİ.
